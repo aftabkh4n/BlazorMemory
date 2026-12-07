@@ -8,7 +8,7 @@ BlazorMemory sits between your chat logic and your LLM. It extracts facts from c
 
 It works in Blazor WASM with no backend. Memories live in the browser's IndexedDB. It also works server-side with EF Core or pgvector if you need SQL storage.
 
-17 packages. 211 tests passing on .NET 8 and .NET 10.
+17 packages. 214 tests passing on .NET 8 and .NET 10.
 
 ## Quickstart
 
@@ -91,6 +91,33 @@ var agent = new ChatClientAgent(chatClient, new ChatClientAgentOptions
 ```
 
 Recall or extraction failures never fail the agent run: they are logged and the run continues without memory context for that turn.
+
+## BlazorMemory or the built-in file memory?
+
+Agent Framework ships `FileMemoryProvider` in the `Microsoft.Agents.AI` package. It is also an `AIContextProvider`, so the two are easy to confuse. They work in different ways.
+
+`FileMemoryProvider` gives the model seven tools (`file_memory_write`, `file_memory_read`, `file_memory_grep` and others) and instructions on how to use them. Before each call it adds an index of saved file names and their descriptions. The model decides what to save, when to read a file, and when to edit one. If the model does not call a tool, nothing is saved.
+
+BlazorMemory does not depend on the model calling tools. Before each call it searches stored memories by meaning and adds the relevant ones to the instructions. After each call it extracts new facts from the turn, compares them with similar existing memories, and updates or deletes old facts that changed.
+
+| | `FileMemoryProvider` | BlazorMemory |
+|---|---|---|
+| How memories are saved | The model calls `file_memory_write` | Extracted automatically after each run |
+| Added before each call | Index of up to 50 file names and descriptions, sorted by name | Memories relevant to the latest user message |
+| Reading memory content | The model calls `file_memory_read` | Already in the instructions |
+| Search | Case-insensitive regex over file contents | Vector similarity search with a threshold |
+| When a fact changes | The model overwrites or edits the file | `ConsolidateAsync` chooses `NONE`, `UPDATE`, `DELETE` or `ADD` |
+| Ranking | None | Similarity score multiplied by an importance score you can set |
+| Needs a model with tool calling | Yes | No |
+| Extra AI calls | None | One embedding call per recall, one extractor call per run |
+| Storage | `AgentFileStore`: in-memory, local file system, or your own | IndexedDB, in-memory, EF Core, pgvector |
+| Scoping | Working folder per session, set by a state initializer | User id from `UserIdResolver`, plus an optional namespace |
+
+Use `FileMemoryProvider` when the agent should control its own memory explicitly, for example a note-taking or research agent that keeps plans and downloaded data in named files. It needs no embedding model and no extra AI calls, and you can open the files and read them.
+
+Use BlazorMemory when you want an assistant to remember facts about each user without relying on the model to decide to save them, and when old facts must be replaced as they change.
+
+The two can run on the same agent. Pass both in `AIContextProviders`.
 
 ## Security and privacy
 
