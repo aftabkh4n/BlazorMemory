@@ -128,6 +128,76 @@ jobs:
               body: '```\n' + report.slice(0, 60000) + '\n```'
             });
 
+  agent-framework-compat:
+    name: Latest Agent Framework compatibility
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check if today is compatibility-check day
+        id: day
+        run: echo "weekday=$(date -u +%u)" >> "$GITHUB_OUTPUT"
+
+      # Same gate as the package health check: Mondays, or a manual run.
+      - uses: actions/checkout@v4
+        if: steps.day.outputs.weekday == '1' || github.event_name == 'workflow_dispatch'
+
+      - name: Setup .NET
+        if: steps.day.outputs.weekday == '1' || github.event_name == 'workflow_dispatch'
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: |
+            8.0.x
+            10.0.x
+
+      - name: Resolve latest stable Microsoft.Agents.AI
+        id: af
+        if: steps.day.outputs.weekday == '1' || github.event_name == 'workflow_dispatch'
+        run: |
+          version=$(curl -fsSL https://api.nuget.org/v3-flatcontainer/microsoft.agents.ai/index.json \
+            | jq -r '[.versions[] | select(contains("-") | not)] | last')
+          echo "Latest stable Microsoft.Agents.AI: $version"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+      # The direct reference overrides the version that flows in through
+      # BlazorMemory.AgentFramework. The package's pinned minimum does not change;
+      # this only checks that the shipped provider still works on the newest release.
+      - name: Test against latest Agent Framework
+        if: steps.day.outputs.weekday == '1' || github.event_name == 'workflow_dispatch'
+        run: |
+          dotnet add tests/BlazorMemory.AgentFramework.Tests package Microsoft.Agents.AI --version "${{ steps.af.outputs.version }}"
+          dotnet test tests/BlazorMemory.AgentFramework.Tests --framework net10.0 --configuration Release
+
+      - name: Open issue on incompatibility
+        if: failure()
+        uses: actions/github-script@v7
+        env:
+          AF_VERSION: ${{ steps.af.outputs.version }}
+        with:
+          script: |
+            const existing = await github.rest.issues.listForRepo({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              state: 'open',
+              labels: 'automated,compatibility'
+            });
+            if (existing.data.length > 0) return;
+
+            const version = process.env.AF_VERSION || 'unknown (version lookup failed)';
+            await github.rest.issues.create({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              title: `BlazorMemory.AgentFramework fails on Microsoft.Agents.AI ${version}`,
+              labels: ['automated', 'compatibility'],
+              body: [
+                `BlazorMemory.AgentFramework tests failed against Microsoft.Agents.AI ${version} on net10.0.`,
+                'Users who upgrade Agent Framework to this version may hit the same failure.',
+                '',
+                `Run: ${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`,
+                '',
+                'Check the Agent Framework release notes for [BREAKING] changes to AIContextProvider.'
+              ].join('\n')
+            });
+
   regression:
     name: Scheduled full test run
     runs-on: ubuntu-latest
