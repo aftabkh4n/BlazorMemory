@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 	<PropertyGroup>
 		<PackageId>BlazorMemory.Storage.EfCore</PackageId>
-		<Version>1.1.1</Version>
+		<Version>1.2.0</Version>
 		<Description>Entity Framework Core storage adapter for BlazorMemory. Supports SQL Server, PostgreSQL, and SQLite for server-side Blazor and ASP.NET Core apps.</Description>
 		<PackageTags>blazor;ai;memory;efcore;postgresql;sqlserver;sqlite;persistent-memory;ai-agent;aspnetcore</PackageTags>
 	</PropertyGroup>

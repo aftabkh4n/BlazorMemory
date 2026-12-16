@@ -1,0 +1,103 @@
+/* ── BlazorMemory Recall Inspector ────────────────────────────
+   Same bm- prefix and palette as MemoryPanel.
+   ─────────────────────────────────────────────────────────── */
+
+.bm-inspector {
+    background: #111318;
+    border: 1px solid #2a2f3d;
+    border-radius: 8px;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    font-family: inherit;
+    color: #e8eaf0;
+}
+
+.bm-inspector__header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 700;
+    font-size: 12px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.bm-inspector__icon { color: #5b8af0; font-size: 15px; }
+
+.bm-inspector__form { display: flex; gap: 8px; }
+
+.bm-inspector__input {
+    flex: 1;
+    min-width: 0;
+    background: #191c24;
+    border: 1px solid #2a2f3d;
+    border-radius: 6px;
+    color: #e8eaf0;
+    font-size: 13px;
+    padding: 7px 10px;
+}
+
+.bm-inspector__input:focus { outline: none; border-color: #5b8af0; }
+
+.bm-inspector__button {
+    background: #5b8af0;
+    border: none;
+    border-radius: 6px;
+    color: #fff;
+    font-size: 12px;
+    padding: 7px 14px;
+    cursor: pointer;
+}
+
+.bm-inspector__button:disabled { opacity: 0.5; cursor: default; }
+
+.bm-inspector__error { color: #e05555; font-size: 12px; margin: 0; }
+
+.bm-inspector__empty {
+    color: #8a90a8;
+    font-size: 13px;
+    line-height: 1.5;
+    text-align: center;
+    padding: 16px 8px;
+}
+
+.bm-inspector__empty p { margin: 0 0 4px; }
+
+.bm-inspector__list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.bm-inspector__card {
+    background: #1e2230;
+    border: 1px solid #2a2f3d;
+    border-radius: 6px;
+    padding: 10px 12px;
+}
+
+.bm-inspector__content { font-size: 13px; line-height: 1.5; margin-bottom: 8px; }
+
+.bm-inspector__scores {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 14px;
+    margin: 0 0 6px;
+    font-size: 11px;
+}
+
+.bm-inspector__scores dt { color: #8a90a8; display: inline; margin-right: 4px; }
+.bm-inspector__scores dd { display: inline; margin: 0; font-variant-numeric: tabular-nums; }
+
+.bm-inspector__reasons {
+    margin: 0;
+    padding-left: 16px;
+    font-size: 11px;
+    color: #8a90a8;
+    line-height: 1.6;
+}

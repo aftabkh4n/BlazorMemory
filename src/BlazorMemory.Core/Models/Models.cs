@@ -32,6 +32,13 @@ public sealed record MemoryEntry
     public float? StalenessScore { get; init; }
     public float? RelevanceScore { get; init; }
 
+    /// <summary>
+    /// Why this entry was recalled. Set by <see cref="Abstractions.IMemoryService.QueryAsync"/>
+    /// only when <see cref="QueryOptions.IncludeExplanation"/> is true; null otherwise.
+    /// Query-time data only: storage adapters never persist it.
+    /// </summary>
+    public RecallExplanation? Explanation { get; init; }
+
     public MemoryEntry WithStalenessScore(float score) => this with { StalenessScore = score };
     public MemoryEntry WithRelevanceScore(float score) => this with { RelevanceScore = score };
     public MemoryEntry WithImportanceScore(float score) => this with { ImportanceScore = score };
@@ -68,6 +75,36 @@ public sealed record QueryOptions
     /// The final result set is still capped at Limit.
     /// </summary>
     public int CandidateMultiplier { get; init; } = 4;
+
+    /// <summary>
+    /// When true, each returned entry carries a <see cref="MemoryEntry.Explanation"/>
+    /// describing why it was recalled. Default false, which leaves results unchanged.
+    /// </summary>
+    public bool IncludeExplanation { get; init; } = false;
+}
+
+/// <summary>
+/// Explains why a memory was recalled by a query.
+/// </summary>
+public sealed record RecallExplanation
+{
+    /// <summary>Raw cosine similarity reported by the store.</summary>
+    public float Similarity { get; init; }
+
+    /// <summary>The <see cref="MemoryEntry.ImportanceScore"/> at query time.</summary>
+    public float Importance { get; init; }
+
+    /// <summary>Staleness score, only when <see cref="QueryOptions.IncludeStalenessScore"/> was on.</summary>
+    public float? Staleness { get; init; }
+
+    /// <summary>The score actually used for ranking.</summary>
+    public float FinalScore { get; init; }
+
+    /// <summary>1-based position in the returned list.</summary>
+    public int Rank { get; init; }
+
+    /// <summary>Short plain-English reasons.</summary>
+    public IReadOnlyList<string> Reasons { get; init; } = [];
 }
 
 public sealed record ConsolidationDecision

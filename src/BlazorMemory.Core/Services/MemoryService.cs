@@ -68,6 +68,14 @@ public sealed class MemoryService : IMemoryService
 
         WarnOnModelMismatch(results, userId);
 
+        // Capture the store's raw similarity before importance overwrites RelevanceScore.
+        if (options.IncludeExplanation)
+        {
+            results = results
+                .Select(m => m with { Explanation = new RecallExplanation { Similarity = m.RelevanceScore ?? 0f } })
+                .ToList();
+        }
+
         if (options.MaxAgeInDays.HasValue)
         {
             var cutoff = DateTimeOffset.UtcNow.AddDays(-options.MaxAgeInDays.Value);
@@ -90,7 +98,51 @@ public sealed class MemoryService : IMemoryService
                 .ToList();
         }
 
-        return results.Take(options.Limit).ToList();
+        var top = results.Take(options.Limit).ToList();
+        if (!options.IncludeExplanation)
+            return top;
+
+        return top
+            .Select((m, i) => m with { Explanation = Explain(m, i + 1, top.Count, options) })
+            .ToList();
+    }
+
+    private static RecallExplanation Explain(MemoryEntry m, int rank, int count, QueryOptions options)
+    {
+        var inv        = System.Globalization.CultureInfo.InvariantCulture;
+        var similarity = m.Explanation!.Similarity;
+        var reasons    = new List<string>
+        {
+            string.Format(inv, "Similarity {0:0.00} meets threshold {1:0.00}", similarity, options.Threshold)
+        };
+
+        if (!options.ApplyImportanceScore)
+            reasons.Add("Importance not applied to ranking");
+        else if (m.ImportanceScore > ImportanceLevels.Neutral)
+            reasons.Add(string.Format(inv, "Marked important (x{0:0.##})", m.ImportanceScore));
+        else if (m.ImportanceScore < ImportanceLevels.Neutral)
+            reasons.Add(string.Format(inv, "Marked unimportant (x{0:0.##})", m.ImportanceScore));
+        else
+            reasons.Add("Neutral importance (x1)");
+
+        if (options.MaxAgeInDays.HasValue)
+            reasons.Add(string.Format(inv, "Learned within the last {0} days", options.MaxAgeInDays.Value));
+
+        var staleness = options.IncludeStalenessScore ? m.StalenessScore : null;
+        if (staleness.HasValue)
+            reasons.Add(string.Format(inv, "Staleness {0:0.00} (shown only, not used for ranking)", staleness.Value));
+
+        reasons.Add(string.Format(inv, "Ranked {0} of {1}", rank, count));
+
+        return new RecallExplanation
+        {
+            Similarity = similarity,
+            Importance = m.ImportanceScore,
+            Staleness  = staleness,
+            FinalScore = m.RelevanceScore ?? 0f,
+            Rank       = rank,
+            Reasons    = reasons
+        };
     }
 
     public Task<IReadOnlyList<MemoryEntry>> ListAsync(
