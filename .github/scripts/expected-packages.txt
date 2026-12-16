@@ -15,5 +15,6 @@ BlazorMemory.Extractor.Ollama
 BlazorMemory.Extractor.AzureOpenAi
 BlazorMemory.SemanticKernel
 BlazorMemory.AgentFramework
+BlazorMemory.ChatClient
 BlazorMemory.Embeddings.ExtensionsAI
 BlazorMemory.Extractor.ExtensionsAI

@@ -8,7 +8,7 @@ BlazorMemory sits between your chat logic and your LLM. It extracts facts from c
 
 It works in Blazor WASM with no backend. Memories live in the browser's IndexedDB. It also works server-side with EF Core or pgvector if you need SQL storage.
 
-17 packages. 214 tests passing on .NET 8 and .NET 10.
+18 packages. 236 tests passing on .NET 8 and .NET 10.
 
 ## Quickstart
 
@@ -50,6 +50,51 @@ public class ChatService(IMemoryService memory)
     }
 }
 ```
+
+## Use with any IChatClient
+
+`BlazorMemory.ChatClient` is Microsoft.Extensions.AI middleware. Add it to any `IChatClient` pipeline and every call recalls the user's memories before it runs and extracts new ones after it finishes. No agent is needed.
+
+```bash
+dotnet add package BlazorMemory.ChatClient
+```
+
+```csharp
+using BlazorMemory.ChatClient;
+using Microsoft.Extensions.AI;
+
+builder.Services
+    .AddBlazorMemory()
+    .UseEfCoreStorage<AppDbContext>()
+    .UseOpenAiEmbeddings(openAiKey)
+    .UseOpenAiExtractor(openAiKey);
+
+IChatClient innerClient = CreateProviderClient(); // OpenAI, Azure OpenAI, Ollama or any IChatClient
+
+// Scoped, so the resolver and IMemoryService come from the current request.
+builder.Services
+    .AddChatClient(innerClient, ServiceLifetime.Scoped)
+    .UseBlazorMemory(options =>
+    {
+        // REQUIRED. Resolve the user id from authenticated server-side context.
+        options.UserIdResolver = sp =>
+            sp.GetRequiredService<IHttpContextAccessor>()
+              .HttpContext?.User.FindFirst(ClaimTypes.NameIdentifier)?.Value
+            ?? throw new UnauthorizedAccessException("No authenticated user.");
+
+        options.Namespace = "assistant";
+    });
+```
+
+Then inject `IChatClient` and call it as usual:
+
+```csharp
+var response = await chatClient.GetResponseAsync("I'm vegetarian, suggest a dinner.");
+```
+
+Memories are added as a system message on a copy of your message list, so your list is never changed. Streaming works too: updates are passed through as they arrive, and extraction runs only after the stream completes. A cancelled or failed stream extracts nothing. Recall or extraction failures are logged and never fail the chat call. Extraction follows `ExtractionMode`, so `UseBackgroundExtraction()` applies here as well.
+
+**Which one should I use?** Use `BlazorMemory.ChatClient` when you call an `IChatClient` directly, which is the simpler path and works with or without an agent. Use `BlazorMemory.AgentFramework` when you build `AIAgent`s with Microsoft Agent Framework and want memory attached as an `AIContextProvider` on the agent. Agent Framework's own `ChatClientBuilder.UseAIContextProviders` only works inside an agent run, so it is not an option for plain `IChatClient` calls.
 
 ## Microsoft Agent Framework
 
@@ -236,6 +281,33 @@ await memory.MarkUnimportantAsync(memoryId);
 await memory.ResetImportanceAsync(memoryId);
 ```
 
+## Why was this recalled?
+
+Set `IncludeExplanation` to see how each result was scored.
+
+```csharp
+var results = await memory.QueryAsync("what should I cook?", userId,
+    new QueryOptions { IncludeExplanation = true });
+
+foreach (var m in results)
+{
+    var e = m.Explanation!;
+    Console.WriteLine($"#{e.Rank} {m.Content}: similarity {e.Similarity:0.00} x importance {e.Importance:0.##} = {e.FinalScore:0.00}");
+    foreach (var reason in e.Reasons)
+        Console.WriteLine($"  {reason}");
+}
+```
+
+`Similarity` is the raw score from the store, before importance is applied. `FinalScore` is the score used for ranking. `Reasons` gives short lines such as `Similarity 0.82 meets threshold 0.70` and `Marked important (x1.5)`. The explanation is never stored, and with the default `IncludeExplanation = false` results are exactly as before.
+
+To try queries interactively, add the `RecallInspector` component from `BlazorMemory.Components`:
+
+```razor
+<RecallInspector UserId="@userId" />
+```
+
+It shows each recalled memory with its similarity, importance, final score, rank and reasons. When nothing comes back, it shows the current threshold, since a threshold that is too high is the usual cause.
+
 ## Multi-agent shared memory
 
 Multiple agents can share the same memory pool and read each other's extractions, while still writing to their own namespace.
@@ -413,8 +485,9 @@ builder.Services
 | Package | Description |
 |---------|-------------|
 | `BlazorMemory` | Core library |
+| `BlazorMemory.ChatClient` | Microsoft.Extensions.AI middleware, memory for any IChatClient |
 | `BlazorMemory.AgentFramework` | Microsoft Agent Framework AIContextProvider |
-| `BlazorMemory.Components` | MemoryPanel and MemoryGraph components |
+| `BlazorMemory.Components` | MemoryPanel, MemoryGraph and RecallInspector components |
 | `BlazorMemory.Storage.IndexedDb` | Browser storage via IndexedDB, no backend |
 | `BlazorMemory.Storage.InMemory` | In-process storage for tests |
 | `BlazorMemory.Storage.EfCore` | SQL Server, PostgreSQL, SQLite via EF Core |

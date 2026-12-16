@@ -49,6 +49,7 @@ jobs:
           dotnet pack src/BlazorMemory.Components/BlazorMemory.Components.csproj                                 --configuration Release --no-build -o ./nupkgs
           dotnet pack src/BlazorMemory.SemanticKernel/BlazorMemory.SemanticKernel.csproj                         --configuration Release --no-build -o ./nupkgs
           dotnet pack src/BlazorMemory.AgentFramework/BlazorMemory.AgentFramework.csproj                         --configuration Release --no-build -o ./nupkgs
+          dotnet pack src/BlazorMemory.ChatClient/BlazorMemory.ChatClient.csproj                                 --configuration Release --no-build -o ./nupkgs
           dotnet pack src/BlazorMemory.Embeddings.ExtensionsAI/BlazorMemory.Embeddings.ExtensionsAI.csproj       --configuration Release --no-build -o ./nupkgs
           dotnet pack src/BlazorMemory.Extractor.ExtensionsAI/BlazorMemory.Extractor.ExtensionsAI.csproj         --configuration Release --no-build -o ./nupkgs
 
