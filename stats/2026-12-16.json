@@ -3,128 +3,134 @@
   "packages": [
     {
       "id": "BlazorMemory",
-      "version": "1.1.0",
-      "totalDownloads": 4526,
+      "version": "1.2.0",
+      "totalDownloads": 4665,
       "verified": true
     },
     {
       "id": "BlazorMemory.AgentFramework",
-      "version": "1.1.0",
-      "totalDownloads": 148,
+      "version": "1.2.0",
+      "totalDownloads": 176,
+      "verified": true
+    },
+    {
+      "id": "BlazorMemory.ChatClient",
+      "version": "1.2.0",
+      "totalDownloads": 0,
       "verified": true
     },
     {
       "id": "BlazorMemory.Components",
-      "version": "1.1.0",
-      "totalDownloads": 1765,
+      "version": "1.2.0",
+      "totalDownloads": 1867,
       "verified": true
     },
     {
       "id": "BlazorMemory.Embeddings.AzureOpenAi",
-      "version": "1.1.0",
-      "totalDownloads": 717,
+      "version": "1.2.0",
+      "totalDownloads": 827,
       "verified": true
     },
     {
       "id": "BlazorMemory.Embeddings.ExtensionsAI",
-      "version": "1.1.0",
-      "totalDownloads": 189,
+      "version": "1.2.0",
+      "totalDownloads": 233,
       "verified": true
     },
     {
       "id": "BlazorMemory.Embeddings.Ollama",
-      "version": "1.1.0",
-      "totalDownloads": 920,
+      "version": "1.2.0",
+      "totalDownloads": 1054,
       "verified": true
     },
     {
       "id": "BlazorMemory.Embeddings.OpenAi",
-      "version": "1.1.0",
-      "totalDownloads": 2108,
+      "version": "1.2.0",
+      "totalDownloads": 2329,
       "verified": true
     },
     {
       "id": "BlazorMemory.Extractor.Anthropic",
-      "version": "1.1.0",
-      "totalDownloads": 2320,
+      "version": "1.2.0",
+      "totalDownloads": 2629,
       "verified": true
     },
     {
       "id": "BlazorMemory.Extractor.AzureOpenAi",
-      "version": "1.1.0",
-      "totalDownloads": 694,
+      "version": "1.2.0",
+      "totalDownloads": 794,
       "verified": true
     },
     {
       "id": "BlazorMemory.Extractor.ExtensionsAI",
-      "version": "1.1.0",
-      "totalDownloads": 204,
+      "version": "1.2.0",
+      "totalDownloads": 252,
       "verified": true
     },
     {
       "id": "BlazorMemory.Extractor.Ollama",
-      "version": "1.1.0",
-      "totalDownloads": 932,
+      "version": "1.2.0",
+      "totalDownloads": 1070,
       "verified": true
     },
     {
       "id": "BlazorMemory.Extractor.OpenAi",
-      "version": "1.1.0",
-      "totalDownloads": 2218,
+      "version": "1.2.0",
+      "totalDownloads": 2430,
       "verified": true
     },
     {
       "id": "BlazorMemory.SemanticKernel",
-      "version": "1.1.0",
-      "totalDownloads": 848,
+      "version": "1.2.0",
+      "totalDownloads": 955,
       "verified": true
     },
     {
       "id": "BlazorMemory.Storage.EfCore",
-      "version": "1.1.0",
-      "totalDownloads": 1990,
+      "version": "1.2.0",
+      "totalDownloads": 2068,
       "verified": true
     },
     {
       "id": "BlazorMemory.Storage.InMemory",
-      "version": "1.1.0",
-      "totalDownloads": 1938,
+      "version": "1.2.0",
+      "totalDownloads": 2085,
       "verified": true
     },
     {
       "id": "BlazorMemory.Storage.IndexedDb",
-      "version": "1.1.0",
-      "totalDownloads": 2119,
+      "version": "1.2.0",
+      "totalDownloads": 2199,
       "verified": true
     },
     {
       "id": "BlazorMemory.Storage.Pgvector",
-      "version": "1.1.0",
-      "totalDownloads": 1115,
+      "version": "1.2.0",
+      "totalDownloads": 1187,
       "verified": true
     },
     {
       "id": "ContextOS",
       "version": "0.2.5",
-      "totalDownloads": 1243,
+      "totalDownloads": 1432,
       "verified": false
     },
     {
       "id": "IdpPlatform.GitHub",
       "version": "1.0.0",
-      "totalDownloads": 170,
+      "totalDownloads": 187,
       "verified": false
     },
     {
       "id": "InvoiceCore",
       "version": "0.4.1",
-      "totalDownloads": 855,
+      "totalDownloads": 937,
       "verified": false
     },
     {
       "id": "TravelAI.Core",
       "version": "2.0.1",
-      "totalDownloads": 645,
+      "totalDownloads": 719,
       "verified": false
     }
   ]
