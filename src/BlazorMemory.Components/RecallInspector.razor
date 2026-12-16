@@ -1,0 +1,102 @@
+@using BlazorMemory.Core.Abstractions
+@using BlazorMemory.Core.Models
+@using System.Globalization
+
+@inject IMemoryService MemoryService
+
+<div class="bm-inspector">
+
+    <div class="bm-inspector__header">
+        <span class="bm-inspector__icon">◈</span>
+        @Title
+    </div>
+
+    <form class="bm-inspector__form" @onsubmit="RunAsync">
+        <input class="bm-inspector__input"
+               @bind="_query"
+               placeholder="Type a test query..."
+               aria-label="Test query" />
+        <button class="bm-inspector__button" type="submit" disabled="@(_busy || string.IsNullOrWhiteSpace(_query))">
+            @(_busy ? "Searching..." : "Recall")
+        </button>
+    </form>
+
+    @if (_error is not null)
+    {
+        <p class="bm-inspector__error" role="alert">@_error</p>
+    }
+    else if (_results is { Count: 0 })
+    {
+        <div class="bm-inspector__empty">
+            <p>Nothing was recalled for this query.</p>
+            <p>The similarity threshold may be too high. Current threshold: @Format(Options.Threshold).</p>
+        </div>
+    }
+    else if (_results is not null)
+    {
+        <ol class="bm-inspector__list">
+            @foreach (var m in _results)
+            {
+                var e = m.Explanation!;
+                <li class="bm-inspector__card">
+                    <div class="bm-inspector__content">@m.Content</div>
+                    <dl class="bm-inspector__scores">
+                        <div><dt>Rank</dt><dd>@e.Rank</dd></div>
+                        <div><dt>Similarity</dt><dd>@Format(e.Similarity)</dd></div>
+                        <div><dt>Importance</dt><dd>@Format(e.Importance)</dd></div>
+                        <div><dt>Final score</dt><dd>@Format(e.FinalScore)</dd></div>
+                        @if (e.Staleness.HasValue)
+                        {
+                            <div><dt>Staleness</dt><dd>@Format(e.Staleness.Value)</dd></div>
+                        }
+                    </dl>
+                    <ul class="bm-inspector__reasons">
+                        @foreach (var reason in e.Reasons)
+                        {
+                            <li>@reason</li>
+                        }
+                    </ul>
+                </li>
+            }
+        </ol>
+    }
+
+</div>
+
+@code {
+    [Parameter, EditorRequired] public string UserId { get; set; } = string.Empty;
+    [Parameter] public string? Namespace { get; set; }
+    [Parameter] public string Title { get; set; } = "Recall Inspector";
+
+    /// <summary>Query options to test with. IncludeExplanation is always forced on.</summary>
+    [Parameter] public QueryOptions Options { get; set; } = new();
+
+    private string _query = string.Empty;
+    private IReadOnlyList<MemoryEntry>? _results;
+    private string? _error;
+    private bool _busy;
+
+    private async Task RunAsync()
+    {
+        if (string.IsNullOrWhiteSpace(_query)) return;
+
+        _busy  = true;
+        _error = null;
+        try
+        {
+            var opts = Options with { IncludeExplanation = true, Namespace = Namespace ?? Options.Namespace };
+            _results = await MemoryService.QueryAsync(_query, UserId, opts);
+        }
+        catch (Exception ex)
+        {
+            _results = null;
+            _error   = $"Recall failed: {ex.Message}";
+        }
+        finally
+        {
+            _busy = false;
+        }
+    }
+
+    private static string Format(float value) => value.ToString("0.00", CultureInfo.InvariantCulture);
+}

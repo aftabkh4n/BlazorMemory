@@ -13,13 +13,13 @@ public sealed class InMemoryMemoryStore : IMemoryStore
 
     public Task<string> AddAsync(MemoryEntry entry, CancellationToken ct = default)
     {
-        lock (_lock) _store[entry.Id] = entry;
+        lock (_lock) _store[entry.Id] = entry with { Explanation = null }; // query-time only, never stored
         return Task.FromResult(entry.Id);
     }
 
     public Task UpdateAsync(MemoryEntry entry, CancellationToken ct = default)
     {
-        lock (_lock) _store[entry.Id] = entry;
+        lock (_lock) _store[entry.Id] = entry with { Explanation = null }; // query-time only, never stored
         return Task.CompletedTask;
     }
 

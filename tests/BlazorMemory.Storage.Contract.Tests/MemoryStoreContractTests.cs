@@ -238,6 +238,23 @@ public abstract class MemoryStoreContractTests
     // Catches FIX 1: EF Core embedding serialization was culture-dependent.
     // Under a decimal-comma culture (e.g. de-DE), comma-joined floats produce
     // unparseable output. The fix uses semicolons and InvariantCulture.
+    // Explanation is query-time data. No adapter may store it.
+    [Fact]
+    public async Task Explanation_IsNeverPersisted()
+    {
+        var store = await CreateStoreAsync();
+        var explanation = new RecallExplanation { Similarity = 0.9f, FinalScore = 0.9f, Rank = 1, Reasons = ["x"] };
+        await store.AddAsync(MakeEntry("m1", "user1", "added") with { Explanation = explanation });
+        await store.AddAsync(MakeEntry("m2", "user1", "updated"));
+        await store.UpdateAsync((await store.GetAsync("m2"))! with { Explanation = explanation });
+
+        (await store.GetAsync("m1"))!.Explanation.Should().BeNull();
+        (await store.GetAsync("m2"))!.Explanation.Should().BeNull();
+        (await store.ListAsync("user1")).Should().OnlyContain(m => m.Explanation == null);
+        (await store.SearchSimilarAsync([1f, 0f, 0f], "user1", 10, 0f)).Should().HaveCount(2)
+            .And.OnlyContain(m => m.Explanation == null);
+    }
+
     [Fact]
     public async Task AddAsync_ThenGetAsync_PreservesEmbedding_UnderCommaDecimalCulture()
     {
