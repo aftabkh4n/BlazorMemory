@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <PackageId>BlazorMemory.ChatClient</PackageId>
+    <Version>1.2.0</Version>
+    <Description>Microsoft.Extensions.AI middleware for BlazorMemory. Add long-term memory to any IChatClient with ChatClientBuilder.UseBlazorMemory(), no agent run required.</Description>
+    <PackageTags>blazor;ai;memory;microsoft-extensions-ai;ichatclient;middleware;persistent-memory;ai-agent;aspnetcore</PackageTags>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\BlazorMemory.Core\BlazorMemory.Core.csproj" />
+    <!-- Same version Microsoft.Agents.AI 1.22.0 resolves, so apps using both packages get no NU1605. -->
+    <PackageReference Include="Microsoft.Extensions.AI" Version="10.10.0" />
+  </ItemGroup>
+</Project>
