@@ -1,0 +1,137 @@
+{
+  "date": "2026-12-21",
+  "packages": [
+    {
+      "id": "BlazorMemory",
+      "version": "1.2.0",
+      "totalDownloads": 5274,
+      "verified": true
+    },
+    {
+      "id": "BlazorMemory.AgentFramework",
+      "version": "1.2.0",
+      "totalDownloads": 305,
+      "verified": true
+    },
+    {
+      "id": "BlazorMemory.ChatClient",
+      "version": "1.2.0",
+      "totalDownloads": 62,
+      "verified": true
+    },
+    {
+      "id": "BlazorMemory.Components",
+      "version": "1.2.0",
+      "totalDownloads": 2097,
+      "verified": true
+    },
+    {
+      "id": "BlazorMemory.Embeddings.AzureOpenAi",
+      "version": "1.2.0",
+      "totalDownloads": 1044,
+      "verified": true
+    },
+    {
+      "id": "BlazorMemory.Embeddings.ExtensionsAI",
+      "version": "1.2.0",
+      "totalDownloads": 415,
+      "verified": true
+    },
+    {
+      "id": "BlazorMemory.Embeddings.Ollama",
+      "version": "1.2.0",
+      "totalDownloads": 1235,
+      "verified": true
+    },
+    {
+      "id": "BlazorMemory.Embeddings.OpenAi",
+      "version": "1.2.0",
+      "totalDownloads": 2533,
+      "verified": true
+    },
+    {
+      "id": "BlazorMemory.Extractor.Anthropic",
+      "version": "1.2.0",
+      "totalDownloads": 2860,
+      "verified": true
+    },
+    {
+      "id": "BlazorMemory.Extractor.AzureOpenAi",
+      "version": "1.2.0",
+      "totalDownloads": 985,
+      "verified": true
+    },
+    {
+      "id": "BlazorMemory.Extractor.ExtensionsAI",
+      "version": "1.2.0",
+      "totalDownloads": 401,
+      "verified": true
+    },
+    {
+      "id": "BlazorMemory.Extractor.Ollama",
+      "version": "1.2.0",
+      "totalDownloads": 1263,
+      "verified": true
+    },
+    {
+      "id": "BlazorMemory.Extractor.OpenAi",
+      "version": "1.2.0",
+      "totalDownloads": 2673,
+      "verified": true
+    },
+    {
+      "id": "BlazorMemory.SemanticKernel",
+      "version": "1.2.0",
+      "totalDownloads": 1164,
+      "verified": true
+    },
+    {
+      "id": "BlazorMemory.Storage.EfCore",
+      "version": "1.2.0",
+      "totalDownloads": 2292,
+      "verified": true
+    },
+    {
+      "id": "BlazorMemory.Storage.InMemory",
+      "version": "1.2.0",
+      "totalDownloads": 2315,
+      "verified": true
+    },
+    {
+      "id": "BlazorMemory.Storage.IndexedDb",
+      "version": "1.2.0",
+      "totalDownloads": 2363,
+      "verified": true
+    },
+    {
+      "id": "BlazorMemory.Storage.Pgvector",
+      "version": "1.2.0",
+      "totalDownloads": 1338,
+      "verified": true
+    },
+    {
+      "id": "ContextOS",
+      "version": "0.2.6",
+      "totalDownloads": 1562,
+      "verified": false
+    },
+    {
+      "id": "IdpPlatform.GitHub",
+      "version": "1.0.0",
+      "totalDownloads": 188,
+      "verified": false
+    },
+    {
+      "id": "InvoiceCore",
+      "version": "0.4.1",
+      "totalDownloads": 957,
+      "verified": false
+    },
+    {
+      "id": "TravelAI.Core",
+      "version": "2.0.1",
+      "totalDownloads": 750,
+      "verified": false
+    }
+  ]
+}
